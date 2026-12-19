@@ -1,0 +1,44 @@
+J-HUSH BIO V4.7  |  KIỂM TRA TRƯỚC KHI ĐÓNG GÓI
+Ngày 20/12/2026
+
+Chromium 158.0.8127.0   •   Màn chào 39/39   •   Chức năng cũ 51/51   •   Bản xem thử đạt
+Firefox 153.0   •   Màn chào 39/39   •   Chức năng cũ 51/51   •   Bản xem thử đạt
+WebKit 26.5   •   Màn chào 39/39   •   Chức năng cũ 51/51   •   Bản xem thử đạt
+
+Phạm vi kiểm tra
+
+• Các bài chạy trên trình duyệt bằng Playwright với dữ liệu Firebase mô phỏng.
+  Hộp thoại xin quyền và dữ liệu nghiêng được mô phỏng bằng JavaScript.
+  Đã thử chạm nền, phím Enter, chạm hai lần, quyền cấp, từ chối, yêu cầu
+  ném lỗi, cấp quyền trễ, có sẵn dữ liệu và chế độ giảm chuyển động.
+• Khi cấp quyền trễ, đã kiểm tra cả trạng thái quyền và vị trí của lớp ảnh
+  sau khi nhận góc nghiêng mô phỏng. Bài kiểm tra chờ cập nhật khung hình,
+  không dùng kết quả này làm cam kết tốc độ trên điện thoại thật.
+• Kiểm tra trang sửa độc lập, lưu, hoàn tác, đổi thẻ, quay lại, bật tắt,
+  từ chối URL không hợp lệ, lấy danh sách GitHub từ phản hồi mẫu và kiểm tra
+  tràn ngang ở chiều rộng 320, 390, 768 và 1280 pixel.
+• Bộ 51 phép kiểm tra chức năng cũ chạy khi tắt màn chào. Bao gồm nhập
+  3 ảnh cắt sẵn, chuyển động tự động, tương tác, tạm dừng, đổi hướng,
+  đánh giá, ảnh dự phòng và thử lại sau lỗi lưu.
+• Chromium đạt thêm 10/10 kiểm tra về chạm sớm, mô-đun nạp muộn hoặc thiếu,
+  yêu cầu đăng nhập khi mở đường dẫn quản trị, lỗi ghi, lưu lại, đường dẫn
+  mở đánh giá và theo dõi ngoại lệ.
+• Bản HTML riêng đã được thử khi chặn tải video. Có thể chuyển từ màn chào
+  qua ảnh 3 lớp, chỉnh tên, lưu tạm và xem lại. Trang motion-test.html chạy
+  riêng cũng đã được kiểm tra.
+• Kho GitHub và video mặc định đã được đọc trực tiếp trước khi thử.
+  URL video trả HTTP 200, MP4 H.264, 1280 × 720, dài 8 giây, 1.704.751 byte.
+  Khi thử trang cục bộ đã dùng bản tải từ URL này và mô phỏng lỗi tải.
+• Đã kiểm tra cú pháp JavaScript, ID, nhãn và tài nguyên nội bộ của HTML.
+  Năm tệp firebase-config.js, reviews.js, reviews-admin.js, reviews.css
+  và migrate.html giữ nguyên so với V4.6.
+
+Giới hạn
+
+Không ghi lên Firebase thật, không triển khai lên GitHub Pages và chưa thử
+cảm biến vật lý iOS hoặc Android. Một số yêu cầu kết nối sớm tới dịch vụ
+Google bị môi trường thử WebKit chặn. Các bài thử dùng bộ giả lập Firebase
+và phông chữ dự phòng. Lỗi tải và lỗi ghi được chủ động tạo trong một số
+kịch bản để kiểm tra phục hồi. Không có ngoại lệ JavaScript chưa xử lý trong
+các lượt kiểm tra đạt. Việc truy cập cảm biến thật tùy thuộc HTTPS, quyền
+của trình duyệt, cài đặt của máy và ứng dụng đang mở liên kết.

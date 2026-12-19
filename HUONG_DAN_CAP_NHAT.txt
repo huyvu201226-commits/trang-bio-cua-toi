@@ -1,0 +1,62 @@
+J-HUSH BIO V4.7  |  CẬP NHẬT TỪ V4.6
+
+1. Xem thử
+   Mở tệp J-HUSH-Bio-V4.7-Xem-Thu.html đi kèm riêng bằng trình duyệt.
+   Chạm vào nền rồi chọn Chỉnh màn chào. Bản thử chỉ lưu tạm trong trang.
+   Cần mạng để tải video GitHub. Khi mất mạng, hiệu ứng ánh sáng vẫn hiện.
+   Trong ZIP còn có motion-test.html để kiểm tra riêng các lớp ảnh.
+
+2. Đưa bản mới lên GitHub Pages
+   Giải nén ZIP. Trong kho của trang bio, vào đúng thư mục chứa index.html.
+   Giữ bản sao mã cũ. Chọn Add file → Upload files. Tải cùng lúc 11 tệp sau.
+
+   Tệp thay thế
+   index.html       edit.html        common.js       view.js
+   edit.js          motion.js        motion-test.html
+
+   Tệp mới
+   welcome.js       welcome.css      welcome-editor.js      welcome-editor.css
+
+   Gói đầy đủ cũng có các tệp còn lại của V4.6 để dựng mới khi cần.
+   Nếu đã đổi firebase-config.js trên GitHub, giữ cấu hình đang dùng.
+   Không cần xóa dữ liệu, chạy migrate.html hoặc thay quyền Firestore
+   chỉ để nâng cấp. Nếu bạn có danh sách trường ghi được trong Rules,
+   kiểm tra trường welcome cho tài khoản quản trị khi gặp lỗi ghi.
+
+   Chọn Commit changes. Khi GitHub Pages triển khai xong, mở
+   index.html?v=welcome-47 trên HTTPS. Nếu thấy bản cũ, thử tải lại trang
+   hoặc mở trong cửa sổ riêng tư. Chỉ tải ZIP lên kho sẽ không cập nhật trang.
+
+3. Chỉnh màn chào
+   Vào edit.html#man-chao rồi đăng nhập như trước. Cũng có thể chọn
+   thẻ Màn chào cạnh Trang bio trong trang edit.html.
+   • Bật hoặc tắt màn chào. Để trống tên shop nếu muốn dùng tên trên bio.
+   • Chọn video.mp4 trong danh sách kho N-n-ng, hoặc dán đường dẫn công khai
+     đến tệp ảnh/video khác. Nút Tải lại danh sách đọc thư mục gốc trên GitHub.
+   • Mặc định dùng https://huyvu201226-commits.github.io/N-n-ng/video.mp4
+     Nếu muốn chỉ dùng ánh sáng, hãy xóa hết đường dẫn.
+   • Chỉnh độ tối, tâm ảnh ngang, kiểu xuất hiện, màu nhấn và lời mời.
+     Dùng tên J-HUSH để hiện chữ ký vector. Tên khác sẽ dùng chữ co giãn.
+   • Bật Xin quyền nghiêng khi chạm vào màn chào nếu dùng nền 3 lớp.
+   • Xem toàn màn hình chỉ để thử hiệu ứng. Chạm vào để quay lại trình sửa.
+   • Chọn Lưu màn chào rồi chờ thông báo đã lưu. Tải lại trang khách để thử.
+     Nếu lưu lỗi, kiểm tra kết nối và bấm Lưu màn chào lần nữa.
+
+4. Thiết lập nền bio 3 lớp nếu chưa có
+   Trong Trang bio → Nền trang → Chuyển động 3D, chọn nền kín, hiệu ứng
+   trong suốt và nhân vật trong suốt theo thứ tự. Cả ba ảnh cần cùng khung.
+   Chọn Ghép và xem thử → Áp dụng và lưu. Giữ Cường độ và Tự chuyển động
+   trên 0. Chọn chế độ tự động hoặc nghiêng. Video chào và nền 3 lớp trên
+   trang bio được cấu hình độc lập.
+
+5. Thử trên điện thoại
+   Mở trang HTTPS bằng Safari hoặc Chrome. Chạm vào bất cứ đâu trên màn chào.
+   Nếu máy hỏi quyền, chọn Cho phép để dùng cảm biến. Giữ điện thoại ở góc
+   tự nhiên rồi nghiêng nhẹ. Nếu trình duyệt đã gửi dữ liệu thì trang bỏ qua
+   bước xin quyền. Màn chào thay nút Bật nghiêng riêng khi tùy chọn này bật.
+   Nếu từ chối, khách vẫn vào được bio. Nền tiếp tục tự chạy theo thông số
+   đã lưu. Khi quyền bị chặn trong cài đặt, trang web không thể tự sửa quyền.
+   Muốn dùng cảm biến, kiểm tra quyền chuyển động của trang trong trình duyệt.
+   Nếu thiết bị bật Giảm chuyển động, dùng nút phát trên bio khi muốn xem.
+   Nếu tắt màn chào hoặc tắt xin quyền lúc chạm, nút nghiêng cũ vẫn dùng
+   được trên máy phù hợp. Giữ lại ba ảnh gốc để có thể chỉnh sửa về sau.

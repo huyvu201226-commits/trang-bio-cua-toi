@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14121F">
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no">
+<title>Chỉnh sửa — J-HUSH Bio</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css?v=welcome-47">
+<link rel="preload" href="common.js?v=welcome-47" as="script">
+<link rel="preload" href="edit.js?v=welcome-47" as="script">
+<link rel="preload" href="motion.js?v=welcome-47" as="script">
+<link rel="stylesheet" href="welcome.css?v=welcome-47">
+<link rel="stylesheet" href="welcome-editor.css?v=welcome-47">
+</head>
+<body>
+<div id="bioBootPanel" class="bio-boot-panel" role="status" aria-live="polite">
+  <span id="bioBootText">Đang mở trang…</span>
+  <button type="button" id="bioBootRetry" hidden>Thử lại</button>
+</div>
+<noscript><p style="padding:16px;color:#fff;background:#311b1b">Trang cần JavaScript để hiển thị và đăng nhập.</p></noscript>
+
+<!-- ===== MÀN HÌNH ĐĂNG NHẬP (chặn người lạ vào trang sửa) ===== -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <h2>Đăng nhập</h2>
+    <p>Chỉ chủ trang mới chỉnh sửa được nội dung.</p>
+    <input type="email" id="loginEmail" placeholder="Email">
+    <input type="password" id="loginPassword" placeholder="Mật khẩu">
+    <button class="tbtn primary" id="btnLogin" disabled>Đang kết nối…</button>
+    <div class="login-error" id="loginError" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<!-- ===== ỨNG DỤNG CHỈNH SỬA (ẩn cho tới khi đăng nhập xong) ===== -->
+<div id="app" class="app-hidden" inert>
+
+  <header class="toolbar" id="toolbar">
+    <div class="toolbar-brand">
+      <span class="toolbar-dot"></span>
+      <span class="toolbar-label">TRÌNH CHỈNH SỬA</span>
+    </div>
+
+    <div class="tabs" id="mainTabs" role="tablist">
+      <button class="tab active" data-tab="bio" role="tab">Trang bio</button>
+      <button class="tab" data-tab="welcome" role="tab" aria-controls="welcomePage">Màn chào</button>
+      <button class="tab" data-tab="reviews" role="tab">Đánh giá <span class="tab-badge" id="rvTabBadge" hidden>0</span></button>
+    </div>
+
+    <div class="toolbar-group bio-only">
+      <button class="tbtn" id="btnBg" title="Đổi nền trang">
+        <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 15l4-4 3 3 5-5 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        Nền trang
+      </button>
+      <button class="tbtn" id="btnSize" title="Đổi kích cỡ khung trang">
+        <svg viewBox="0 0 24 24"><path d="M4 15v5h5M20 9V4h-5M4 20l6-6M20 4l-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Kích cỡ khung
+      </button>
+      <button class="tbtn" id="btnAddLink" title="Thêm liên kết mới">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Thêm liên kết
+      </button>
+      <button class="tbtn danger" id="btnReset" title="Xoá hết, làm lại từ đầu">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2m-8 0l1 12a1 1 0 001 1h6a1 1 0 001-1l1-12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Làm lại
+      </button>
+    </div>
+
+    <span role="status" aria-live="polite" class="save-status" id="saveStatus" style="font-family:var(--font-mono);font-size:11px;color:var(--slate);margin-right:4px;"></span>
+    <button type="button" class="tbtn small" id="saveRetry" hidden>Lưu lại</button>
+    <a class="tbtn" href="index.html" target="_blank" rel="noopener">Xem trang chính ↗</a>
+    <button class="tbtn primary" id="btnLogout">Đăng xuất</button>
+  </header>
+
+  <main class="stage" id="stage">
+    <video class="stage-bg-video" id="stageBgVideo" muted autoplay loop playsinline preload="none"></video>
+
+    <div class="bg-panel" id="bgPanel">
+      <div class="jh-panel-header"><div><h2 class="bg-panel-title full-wallpaper-title">Nền trang</h2>
+        <p class="bg-panel-hint" id="bgActiveHint">Đang dùng màu nền</p></div>
+        <button id="closeBg" type="button" aria-label="Đóng bảng nền" class="tbtn small">✕</button></div>
+      <section class="jh-motion-tools" id="motionTools" aria-labelledby="jhLayersTitle">
+        <div class="jh-head"><h3 id="jhLayersTitle">Chuyển động 3D</h3><span>3 lớp</span></div>
+        <p class="motion-help">Dùng ba ảnh cùng kích thước và vị trí. Nền phủ kín, hai lớp trên có vùng trong suốt.</p>
+        <div class="jh-slots">
+          <label class="jh-slot">
+            <input id="cutFar" type="file" accept="image/png,image/webp,image/jpeg" aria-label="Nền xa">
+            <span class="jh-tile"><img id="thumbFar" alt="" hidden><span aria-hidden="true">＋</span></span>
+            <span class="jh-file-name">1 · Nền xa</span>
+          </label>
+          <label class="jh-slot">
+            <input id="cutMid" type="file" accept="image/png,image/webp" aria-label="Hiệu ứng">
+            <span class="jh-tile"><img id="thumbMid" alt="" hidden><span aria-hidden="true">＋</span></span>
+            <span class="jh-file-name">2 · Hiệu ứng</span>
+          </label>
+          <label class="jh-slot">
+            <input id="cutNear" type="file" accept="image/png,image/webp" aria-label="Nhân vật">
+            <span class="jh-tile"><img id="thumbNear" alt="" hidden><span aria-hidden="true">＋</span></span>
+            <span class="jh-file-name">3 · Nhân vật</span>
+          </label>
+        </div>
+        <div class="bg-panel-row"><button id="cutImport" class="tbtn small primary" type="button">Ghép và xem thử</button><button id="motionExisting" class="tbtn small" type="button">Chỉnh nền đã lưu</button></div>
+        <p id="motionStatus" class="motion-status" role="status" aria-live="polite"></p>
+        <div id="motionEditor" hidden>
+          <div id="motionPreview" aria-label="Xem trước chuyển động tự động" role="img">
+            <img class="jh-motion-plane" alt=""><img class="jh-motion-plane" alt=""><img class="jh-motion-plane" alt="">
+          </div>
+          <div class="jh-subhead"><strong>Chuyển động</strong><button id="motionReset" type="button">Mặc định</button></div>
+          <div class="motion-field"><label for="motionStrength">Cường độ</label><input id="motionStrength" type="range" min="0" max="100" value="65"><output id="motionStrengthValue" for="motionStrength">65%</output></div>
+          <div class="motion-field"><label for="motionDrift">Tự chuyển động</label><input id="motionDrift" type="range" min="0" max="100" value="62"><output id="motionDriftValue" for="motionDrift">62%</output></div>
+          <div class="motion-field"><label for="motionPeriod">Thời gian một vòng</label><input id="motionPeriod" type="range" min="8" max="32" value="14"><output id="motionPeriodValue" for="motionPeriod">14 giây</output></div>
+          <div class="motion-field"><label for="motionDepthSpread">Độ sâu</label><input id="motionDepthSpread" type="range" min="0" max="100" value="80"><output id="motionDepthSpreadValue" for="motionDepthSpread">80%</output></div>
+          <div class="motion-field"><label for="motionLight">Ánh sáng</label><input id="motionLight" type="range" min="0" max="100" value="18"><output id="motionLightValue" for="motionLight">18%</output></div>
+          <div class="motion-field"><label for="motionShadow">Bóng đổ</label><input id="motionShadow" type="range" min="0" max="100" value="24"><output id="motionShadowValue" for="motionShadow">24%</output></div>
+          <div class="motion-field"><label for="motionSmooth">Quán tính</label><input id="motionSmooth" type="range" min="0" max="100" value="62"><output id="motionSmoothValue" for="motionSmooth">62%</output></div>
+          <label class="jh-wide-option"><input id="motionPanorama" type="checkbox"> Đưa ảnh ngang lên đầu trang trên điện thoại</label>
+          <p class="motion-help" id="motionInfo"></p>
+          <div class="bg-panel-row"><button id="motionTest" class="tbtn small" type="button">Thử nghiêng</button><button id="motionSensor" class="tbtn small" type="button">Bật nghiêng máy</button></div>
+          <div class="bg-panel-row jh-save"><button id="motionApply" class="tbtn small primary" type="button">Áp dụng và lưu</button><button id="motionCancel" class="tbtn small" type="button">Hủy</button></div>
+        </div>
+        <button id="motionOff" class="tbtn small ghost" type="button" hidden>Dùng ảnh ghép tĩnh</button>
+      </section>
+      <div class="bg-panel-divider"></div>
+      <h3 class="bg-panel-title">Màu và ảnh tĩnh</h3>
+      <div class="bg-panel-row">
+        <span class="bg-panel-label">Màu nền</span>
+        <input type="color" id="bgColorInput" value="#1b1730">
+      </div>
+
+      <div class="bg-panel-row">
+        <span class="bg-panel-label">Ảnh nền</span>
+        <button class="tbtn small" id="btnUploadBg">Tải ảnh từ máy</button>
+        <button class="tbtn small ghost" id="btnClearBg">Bỏ ảnh</button>
+      </div>
+      <input type="file" id="bgFileInput" accept="image/*" hidden>
+      <label class="motion-help" for="bgImageUrl">Hoặc liên kết ảnh bất kỳ (HTTPS)</label>
+      <input type="url" id="bgImageUrl" class="bg-panel-input" placeholder="https://…/anh.jpg" autocomplete="off">
+      <div class="bg-panel-row wallpaper-actions">
+        <button class="tbtn small" id="btnUseBgUrl" type="button">Dùng ảnh tĩnh</button>
+      </div>
+      <p id="bgUrlStatus" class="motion-help" aria-live="polite"></p>
+      <fieldset class="motion-control-group wallpaper-layout">
+        <legend>Bố cục toàn trang</legend>
+        <label class="motion-help" for="bgLayout">Phạm vi hiển thị</label>
+        <select id="bgLayout"><option value="full">Phủ toàn trang · không mờ hết phía dưới</option><option value="fade">Mờ dần phía dưới (kiểu cũ)</option></select>
+        <label class="motion-help" for="bgFit">Vừa khung màn hình</label>
+        <select id="bgFit"><option value="cover">Lấp đầy màn hình (cắt mép nếu cần)</option><option value="contain">Hiện toàn bộ ảnh (có thể có viền)</option></select>
+        <div class="motion-field"><label class="bg-panel-label" for="bgPosX">Vị trí ngang</label><input id="bgPosX" type="range" min="0" max="100" value="50"><output id="bgPosXValue">50%</output></div>
+        <div class="motion-field"><label class="bg-panel-label" for="bgPosY">Vị trí dọc</label><input id="bgPosY" type="range" min="0" max="100" value="50"><output id="bgPosYValue">50%</output></div>
+        <div class="motion-field"><label class="bg-panel-label" for="bgOverlay">Màn tối nền</label><input id="bgOverlay" type="range" min="0" max="75" value="22"><output id="bgOverlayValue">22%</output></div>
+        <p class="motion-help">Phủ từ đầu đến cuối trang, nội dung và avatar giữ nguyên. Bố cục được lưu ngay khi chỉnh.</p>
+        <button class="tbtn small ghost" id="bgLayoutReset" type="button">Đặt lại bố cục nền</button>
+      </fieldset>
+
+      <div class="bg-panel-divider"></div>
+      <div class="bg-panel-divider"></div>
+
+      <div class="bg-panel-row">
+        <span class="bg-panel-label">Hoạt ảnh</span>
+        <input type="text" id="bgVideoInput" class="bg-panel-input" placeholder="Dán link video .mp4 làm nền động">
+      </div>
+      <div class="bg-panel-row">
+        <button class="tbtn small" id="btnUseVideo">Dùng hoạt ảnh này</button>
+        <button class="tbtn small ghost" id="btnClearVideo">Bỏ hoạt ảnh</button>
+      </div>
+
+      <div class="bg-panel-divider"></div>
+      <p class="bg-panel-title">Nền trong kho Git</p>
+      <div class="repo-list" id="bgRepoList">Mở bảng này để tải danh sách…</div>
+      <div class="bg-panel-row">
+        <button class="tbtn small" id="btnRefreshRepo" type="button">↻ Làm mới</button>
+        <a class="tbtn small ghost" id="linkRepoAdd" target="_blank" rel="noopener">Thêm nền vào Git ↗</a>
+      </div>
+
+      <div class="bg-panel-divider"></div>
+      <p class="bg-panel-title">Chỉnh màu nền</p>
+      <div class="bg-panel-row">
+        <span class="bg-panel-label">Phủ màu</span>
+        <input type="color" id="tintColorInput" value="#6C5CE0">
+      </div>
+      <div class="bg-panel-row">
+        <span class="bg-panel-label">Độ đậm</span>
+        <input type="range" id="tintOpacityInput" min="0" max="0.8" step="0.01" value="0">
+      </div>
+      <div class="bg-panel-row">
+        <span class="bg-panel-label">Đổi sắc</span>
+        <input type="range" id="hueInput" min="0" max="360" step="1" value="0">
+      </div>
+      <div class="bg-panel-row">
+        <span class="bg-panel-label">Độ sáng</span>
+        <input type="range" id="brightInput" min="0.4" max="1.6" step="0.01" value="1">
+      </div>
+      <p class="bg-panel-hint">Đổi sắc và Độ sáng áp dụng cho ảnh / video nền.</p>
+      <div class="bg-panel-row">
+        <button class="tbtn small ghost" id="btnResetTint" type="button">Đặt lại màu</button>
+      </div>
+    </div>
+
+    <div class="size-panel" id="sizePanel">
+      <div class="bg-panel-row">
+        <span class="bg-panel-label">Kích cỡ</span>
+        <input type="range" id="cardScaleInput" min="0.85" max="1.35" step="0.01" value="1">
+        <span class="size-panel-value" id="cardScaleValue">100%</span>
+      </div>
+      <div class="bg-panel-row">
+        <button class="tbtn small ghost" id="btnResetScale">Đặt lại mặc định</button>
+      </div>
+    </div>
+
+    <section class="page-card" id="pageCard">
+
+      <!-- Khung xương "đang tải" — hiển thị trong lúc chờ dữ liệu đã lưu -->
+      <div class="skeleton-wrap" id="skeletonWrap" aria-hidden="true">
+        <div class="skeleton skeleton-cover"></div>
+        <div class="skeleton-identity">
+          <div class="skeleton skeleton-avatar"></div>
+          <div class="skeleton skeleton-line skeleton-line-title"></div>
+          <div class="skeleton skeleton-line skeleton-line-desc"></div>
+        </div>
+        <div class="skeleton-links">
+          <div class="skeleton skeleton-link"></div>
+          <div class="skeleton skeleton-link"></div>
+        </div>
+      </div>
+
+      <div class="real-content" id="realContent">
+        <div class="cover" id="coverImg">
+          <div class="cover-edit-hint" id="coverEditHint">Bấm để đổi ảnh bìa</div>
+        </div>
+
+        <div class="identity">
+          <div class="avatar-wrap">
+            <div class="avatar" id="avatar">
+              <span class="avatar-fallback" id="avatarFallback">＋</span>
+            </div>
+            <input type="file" id="avatarFileInput" accept="image/*" hidden>
+          </div>
+
+          <h1 class="brand-name" id="brandName" contenteditable="true" data-placeholder="Tên thương hiệu / Tên bạn">Tên Thương Hiệu</h1>
+          <p class="brand-desc" id="brandDesc" contenteditable="true" data-placeholder="Viết một dòng mô tả ngắn về bạn hoặc thương hiệu ở đây...">Mô tả ngắn gọn về bạn hoặc thương hiệu xuất hiện ở đây.</p>
+        </div>
+
+        <div class="links" id="linksContainer"></div>
+
+        <p class="empty-state" id="emptyState">Chưa có liên kết nào — bấm "Thêm liên kết" ở thanh công cụ phía trên.</p>
+
+        <footer class="page-footer">
+          <span id="footerName">Tên Thương Hiệu</span> · trang chỉnh sửa
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== KHU QUẢN TRỊ ĐÁNH GIÁ (nạp trễ sau khi trang bio xong) ===== -->
+  <section id="welcomePage" class="we" hidden role="tabpanel" aria-labelledby="weTitle">
+    <div class="we-top">
+      <div><h1 id="weTitle">Màn chào</h1><p>Khách có thể chạm vào bất kỳ đâu trên màn hình để vào trang bio.</p></div>
+      <label class="we-toggle"><input type="checkbox" id="weEnabled"><i></i><span id="weEnabledText">Đang bật</span></label>
+    </div>
+    <div id="weMissing" hidden>Chưa tải được trình chỉnh sửa. Hãy kiểm tra các tệp welcome.js và welcome-editor.js.</div>
+    <div class="we-layout">
+      <div class="we-preview">
+        <div class="we-bar">
+          <div class="we-seg" aria-label="Khung xem thử">
+            <button type="button" id="wePhone" aria-pressed="true">Điện thoại</button>
+            <button type="button" id="weDesktop" aria-pressed="false">Máy tính</button>
+          </div>
+          <button type="button" class="we-link" id="weTry">Xem toàn màn hình ↗</button>
+        </div>
+        <div class="we-device"><div id="weFrame" aria-hidden="true"></div></div>
+        <p class="we-hint" role="status" id="weReport"></p>
+      </div>
+      <form class="we-form" id="weForm" novalidate>
+        <fieldset><legend>Thương hiệu</legend>
+          <div class="we-row">
+            <label>Tên shop<input id="weName" type="text" maxlength="40" placeholder="J-HUSH"></label>
+            <label>Lời mời<input id="weLabel" type="text" maxlength="42" placeholder="Chạm để tiếp tục"></label>
+          </div>
+          <p>Để trống tên shop để dùng tên trên trang bio.</p>
+        </fieldset>
+        <fieldset><legend>Nền màn chào</legend>
+          <div class="we-line"><label for="weRepo">Kho GitHub · N-n-ng</label><button type="button" class="we-link" id="weRefresh">Tải lại danh sách</button></div>
+          <select id="weRepo"><option value="">Chọn ảnh hoặc video…</option></select>
+          <p id="weRepoStatus" role="status" hidden></p>
+          <label>Đường dẫn ảnh hoặc video<input type="url" id="weURL" maxlength="2048" placeholder="https://…" autocomplete="off" spellcheck="false"></label>
+          <p>Hỗ trợ link GitHub, GitHub Pages hoặc tệp HTTPS trực tiếp. Để trống nếu chỉ dùng hiệu ứng ánh sáng.</p>
+          <p role="alert" id="weInvalid" hidden></p>
+          <div class="we-row">
+            <label><span>Độ tối <output id="weDimVal"></output></span><input id="weDim" type="range" min="0" max="100"></label>
+            <label><span>Tâm ảnh ngang <output id="weFocusVal"></output></span><input id="weFocus" type="range" min="0" max="100"></label>
+          </div>
+        </fieldset>
+        <fieldset><legend>Hiệu ứng</legend>
+          <div class="we-row we-effects">
+            <label>Kiểu xuất hiện<select id="weEffect"><option value="orbit">Quỹ đạo ánh sáng</option><option value="spark">Bụi sao</option><option value="quiet">Tối giản</option></select></label>
+            <label>Màu nhấn<span class="we-accent"><input type="color" id="weColor"><output id="weColorVal"></output></span></label>
+          </div>
+          <label class="we-toggle we-motion"><input type="checkbox" id="weTilt"><i></i>Xin quyền nghiêng khi chạm vào màn chào</label>
+          <p>Với nền bio 3 lớp, cú chạm này thay nút “Bật nghiêng”. Điện thoại có thể hỏi quyền. Khách vẫn vào được khi từ chối.</p>
+        </fieldset>
+        <div class="we-bottom">
+          <button type="button" id="weDefaults" class="we-link">Mặc định</button>
+          <button type="button" id="weUndo" class="we-link">Hoàn tác</button>
+          <button type="submit" id="weSave">Lưu màn chào</button>
+        </div>
+        <p role="status" id="weStatus"></p>
+      </form>
+    </div>
+  </section>
+
+  <div class="rv-admin" id="rvAdmin"><p class="rva-empty" style="padding:60px 0;text-align:center;color:var(--slate);font-family:var(--font-mono);font-size:12px">Đang tải khu đánh giá…</p></div>
+
+  <!-- Chân trang phủ lớp mờ xám, nằm đè lên nền trang — có thể sửa văn bản tuỳ ý -->
+  <footer class="site-footer" id="siteFooter">
+    <p class="site-footer-text" id="siteFooterText" contenteditable="true" data-placeholder="Nhập nội dung chân trang (VD: bản quyền, liên hệ...)"></p>
+  </footer>
+</div>
+
+<template id="linkCardTemplate">
+  <article class="link-card link-editor" style="--card-color: #6C5CE0;">
+    <div class="link-edit-bar">
+      <span class="link-drag-handle" title="Giữ và kéo để sắp xếp lại thứ tự">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6" fill="currentColor"/><circle cx="9" cy="12" r="1.6" fill="currentColor"/><circle cx="9" cy="18" r="1.6" fill="currentColor"/><circle cx="15" cy="6" r="1.6" fill="currentColor"/><circle cx="15" cy="12" r="1.6" fill="currentColor"/><circle cx="15" cy="18" r="1.6" fill="currentColor"/></svg>
+      </span>
+      <label class="link-layout-label">Kiểu khung
+        <select class="link-layout-select">
+          <option value="banner">Ảnh lớn phía trên</option>
+          <option value="compact">Ảnh nhỏ bên cạnh</option>
+        </select>
+      </label>
+      <label class="link-color" title="Đổi màu khung">
+        <input type="color" class="link-color-input" value="#6C5CE0" aria-label="Màu khung">
+      </label>
+      <button type="button" class="link-remove" title="Xoá liên kết" aria-label="Xoá liên kết">✕</button>
+    </div>
+    <div class="link-edit-preview">
+      <div class="link-edit-media">
+        <button type="button" class="link-media" title="Chọn ảnh từ thiết bị">
+          <img class="link-image" alt="" hidden>
+          <span class="link-media-fallback">＋ <span>Thêm ảnh (tuỳ chọn)</span></span>
+        </button>
+        <input type="file" class="link-media-input" accept="image/*" hidden>
+      </div>
+      <div class="link-body">
+        <input class="link-title link-field" type="text" maxlength="150" placeholder="Tiêu đề (tuỳ chọn)" aria-label="Tiêu đề">
+        <textarea class="link-desc link-field" rows="2" maxlength="1500" placeholder="Mô tả (tuỳ chọn)" aria-label="Mô tả"></textarea>
+        <input class="link-url link-field" type="text" inputmode="url" maxlength="2048" placeholder="Đường link truy cập (tuỳ chọn)" aria-label="Đường link truy cập">
+        <label class="link-show-url"><input type="checkbox" class="link-show-url-input"> Hiện đường link dưới mô tả</label>
+        <p class="link-url-error link-inline-status" role="status" hidden></p>
+      </div>
+    </div>
+    <div class="link-image-tools">
+      <button type="button" class="link-pick-image">Chọn ảnh</button>
+      <button type="button" class="link-clear-image" hidden>Bỏ ảnh</button>
+      <button type="button" class="link-toggle-image-url" aria-expanded="false">Dùng link ảnh</button>
+    </div>
+    <div class="link-image-url-panel" hidden>
+      <input type="url" class="link-image-url link-field" placeholder="https://... (URL ảnh trực tiếp)" aria-label="URL ảnh trực tiếp">
+      <button type="button" class="link-apply-image-url">Dùng ảnh</button>
+    </div>
+    <p class="link-image-status link-inline-status" role="status" hidden></p>
+  </article>
+</template>
+
+<script src="welcome.js?v=welcome-47"></script>
+<script src="welcome-editor.js?v=welcome-47"></script>
+<script>
+/* Khởi động độc lập: luôn có báo lỗi/thử lại, kể cả khi một tệp JS không tải được. */
+(function () {
+  "use strict";
+  var panel = document.getElementById("bioBootPanel");
+  var text = document.getElementById("bioBootText");
+  var retry = document.getElementById("bioBootRetry");
+  var button = document.getElementById("btnLogin");
+  var admin = !!button;
+  var complete = false;
+  var failed = false;
+  var waitTimer = null;
+  var step = "Khởi động";
+  function show(message, isError) {
+    panel.hidden = false;
+    text.textContent = message;
+    retry.hidden = !isError;
+    panel.classList.toggle("boot-error", !!isError);
+  }
+  function progress(label) {
+    if (complete) return;
+    step = label;
+    show(label + "…", false);
+  }
+  function ready() {
+    complete = true;
+    failed = false;
+    clearTimeout(waitTimer);
+    panel.hidden = true;
+    retry.hidden = true;
+  }
+  function error(message, code) {
+    complete = false;
+    failed = true;
+    clearTimeout(waitTimer);
+    show(message + (code ? " [" + code + "]" : ""), true);
+  }
+  function wait(label, ms) {
+    if (complete || failed) return;
+    progress(label);
+    clearTimeout(waitTimer);
+    waitTimer = setTimeout(function () {
+      error("Kết nối đang phản hồi quá lâu. Bấm Thử lại để tải mới trang.", "DATA_TIMEOUT");
+    }, ms || 20000);
+  }
+  window.__bioBoot = {progress: progress, ready: ready, error: error, wait: wait};
+  retry.addEventListener("click", function () {
+    // Tải lại chính trang, không xóa cookie, phiên đăng nhập hay dữ liệu Firestore.
+    var url = new URL(location.href);
+    url.searchParams.set("reload", Date.now().toString(36));
+    location.replace(url.href);
+  });
+  window.addEventListener("error", function (event) {
+    if (complete || failed || !event.message) return;
+    console.error("J-HUSH boot:", step, event.message);
+    error("Lỗi khởi tạo ở bước " + step + ". Hãy kiểm tra đã tải đủ tệp bản vá.", "JS_INIT");
+  });
+  function load(src, label, limit) {
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement("script");
+      var ended = false;
+      var timer = setTimeout(function () {
+        finish(false, "Tải quá lâu: " + label);
+      }, limit || 12000);
+      function finish(ok, message) {
+        if (ended) return;
+        ended = true;
+        clearTimeout(timer);
+        script.onload = script.onerror = null;
+        if (ok) resolve();
+        else { script.remove(); reject(new Error(message || ("Không tải được " + label))); }
+      }
+      script.src = src;
+      script.async = false;
+      script.onload = function () { finish(true); };
+      script.onerror = function () { finish(false); };
+      document.head.appendChild(script);
+    });
+  }
+  async function start() {
+    try {
+      var cdn = "https://www.gstatic.com/firebasejs/10.13.1/";
+      progress("Đang tải Firebase");
+      await load(cdn + "firebase-app-compat.js", "Firebase App");
+      // Cùng tải hai thư viện sau khi App đã sẵn sàng.
+      await Promise.all([
+        load(cdn + "firebase-firestore-compat.js", "Firestore"),
+        load(cdn + "firebase-auth-compat.js", "Firebase Auth")
+      ]);
+      if (failed) return;
+      if (!window.firebase || typeof firebase.firestore !== "function" || typeof firebase.auth !== "function") {
+        throw new Error("Thư viện Firebase chưa đầy đủ");
+      }
+      progress("Đang đọc cấu hình Firebase");
+      await load("firebase-config.js?v=boot-recovery-31", "firebase-config.js");
+      if (failed) return;
+      if (typeof DOC_REF === "undefined" || typeof auth === "undefined") {
+        throw new Error("firebase-config.js thiếu DOC_REF hoặc auth");
+      }
+      progress("Đang tải giao diện");
+      await load("common.js?v=welcome-47", "common.js");
+      if (failed) return;
+      if (window.JHUSH_COMMON_BUILD !== "welcome-47") {
+        throw new Error("common.js chưa đúng bản 4.7");
+      }
+      wait(admin ? "Đang xác thực phiên đăng nhập" : "Đang đọc dữ liệu trang chính", 25000);
+      await load(admin ? "edit.js?v=welcome-47" : "view.js?v=welcome-47", admin ? "edit.js" : "view.js");
+      if (window.JHUSH_PAGE_BUILD !== "welcome-47") throw new Error("Tệp trang chưa đúng bản 4.7");
+      // ready() do chính trang gọi khi Auth / Firestore có kết quả, không giả định load JS là load dữ liệu.
+    } catch (err) {
+      console.error("J-HUSH boot:", err);
+      if (!complete && !failed) error(String(err.message || "Không khởi động được trang"), "BOOT_LOAD");
+    }
+  }
+  start();
+})();
+</script>
+</body>
+</html>

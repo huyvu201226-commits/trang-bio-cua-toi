@@ -1,1 +1,0 @@
-Chromium headless: 52.45 rAF/s; 5 seconds; 0 pageerror; 3 planes + shadow; 0 quality swaps. Firebase and physical devices not tested.

@@ -1,3 +1,0 @@
-const $=id=>document.getElementById(id),stage=$("stage"),engine=window.JHUSHMotion;
-$("run").onclick=async()=>{try{const files=["far","mid","near"].map(id=>$(id).files[0]);if(files.some(f=>!f))throw Error("Chọn đủ 3 ảnh");const r=await engine.importLayers(files);$("static").style.backgroundImage=`url(${r.src})`;engine.apply(stage,$("static"),$("tint"),{stageBgType:"motion",stageBgImage:r.src,stageBgMotion:r.map});$("status").textContent="Đã ghép";}catch(e){$("status").textContent=e.message;}};
-$("move").onclick=()=>{engine.testMove(stage,1,-1);setTimeout(()=>engine.testMove(stage,-1,1),900);setTimeout(()=>engine.testMove(stage,0,0),1800);};

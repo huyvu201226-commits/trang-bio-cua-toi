@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#091222">
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no">
+<title>J-HUSH Bio</title>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="icon" href="jh.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=link-pair-54">
+<link rel="preload" href="common.js?v=link-pair-54" as="script">
+<link rel="preload" href="view.js?v=link-pair-54" as="script">
+<link rel="stylesheet" href="welcome.css?v=welcome-53">
+</head>
+<body class="mode-preview">
+<script>document.body.classList.add("jw-loading");</script>
+<div id="startMark" aria-hidden="true"><span>J-HUSH</span></div>
+<div id="bioBootPanel" class="bio-boot-panel" role="status" aria-live="polite">
+  <span id="bioBootText">Đang mở trang…</span>
+  <button type="button" id="bioBootRetry" hidden>Thử lại</button>
+</div>
+<noscript><p style="padding:16px;color:#fff;background:#311b1b">Trang cần JavaScript để hiển thị và đăng nhập.</p></noscript>
+
+<!-- ===== TRANG NGƯỜI XEM (chỉ đọc — không có thanh công cụ chỉnh sửa) ===== -->
+<main class="stage" id="stage">
+  <video class="stage-bg-video" id="stageBgVideo" muted autoplay loop playsinline preload="none"></video>
+
+  <section class="page-card" id="pageCard">
+
+    <!-- Khung xương "đang tải" — hiệu ứng quét sáng đen trắng kiểu Facebook,
+         hiển thị trong lúc chờ dữ liệu từ Firebase, tự ẩn khi tải xong -->
+    <div class="skeleton-wrap" id="skeletonWrap" aria-hidden="true">
+      <div class="skeleton skeleton-cover"></div>
+      <div class="skeleton-identity">
+        <div class="skeleton skeleton-avatar"></div>
+        <div class="skeleton skeleton-line skeleton-line-title"></div>
+        <div class="skeleton skeleton-line skeleton-line-desc"></div>
+      </div>
+      <div class="skeleton-links">
+        <div class="skeleton skeleton-link"></div>
+        <div class="skeleton skeleton-link"></div>
+        <div class="skeleton skeleton-link"></div>
+      </div>
+      <div class="skeleton skeleton-footer"></div>
+    </div>
+
+    <div class="real-content" id="realContent">
+      <div class="cover" id="coverImg"></div>
+
+      <div class="identity">
+        <div class="avatar-wrap">
+          <button type="button" class="profile-review" id="rvAvatarTrigger" aria-label="Xem và gửi đánh giá">
+            <span class="profile-review-picture">
+              <span class="avatar" id="avatar"><span class="avatar-fallback" id="avatarFallback">＋</span></span>
+              <svg class="profile-review-ring" viewBox="0 0 100 100" aria-hidden="true">
+                <defs><linearGradient id="profileReviewGradient" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0ab"/><stop offset=".48" stop-color="#ffc83d"/><stop offset="1" stop-color="#ff9f43"/></linearGradient></defs>
+                <circle class="profile-ring-track" cx="50" cy="50" r="46.5"/>
+                <circle id="rvAvatarRing" class="profile-ring-progress" cx="50" cy="50" r="46.5" pathLength="100" stroke="url(#profileReviewGradient)" transform="rotate(-90 50 50)"/>
+              </svg>
+              <span class="profile-review-badge"><span aria-hidden="true">★</span> <span id="rvAvatarScore">—</span></span>
+              <span class="profile-review-spark" aria-hidden="true">✦</span>
+            </span>
+            <span class="profile-review-hint" id="rvAvatarHint">Chạm để xem đánh giá <span aria-hidden="true">›</span></span>
+          </button>
+        </div>
+        <h1 class="brand-name" id="brandName">J-HUSH</h1>
+        <p class="brand-desc" id="brandDesc">Mô tả ngắn gọn về bạn hoặc thương hiệu xuất hiện ở đây.</p>
+      </div>
+
+      <div class="links" id="linksContainer">
+        <p class="load-hint" id="loadHint">Đang tải…</p>
+      </div>
+
+      <footer class="page-footer">
+        <span id="footerName">J-HUSH</span> · Bio
+      </footer>
+    </div>
+  </section>
+</main>
+
+<!-- Chân trang phủ lớp mờ xám, nằm đè lên nền trang (ngoài khung thẻ) -->
+<footer class="site-footer" id="siteFooter">
+  <p class="site-footer-text" id="siteFooterText"></p>
+</footer>
+
+<script src="calendar.js?v=bio-52"></script>
+<script src="celebrate.js?v=bio-52"></script>
+<script src="welcome.js?v=link-pair-54"></script>
+<script>
+/* Khởi động độc lập: luôn có báo lỗi/thử lại, kể cả khi một tệp JS không tải được. */
+(function () {
+  "use strict";
+  var panel = document.getElementById("bioBootPanel");
+  var text = document.getElementById("bioBootText");
+  var retry = document.getElementById("bioBootRetry");
+  var button = document.getElementById("btnLogin");
+  var admin = !!button;
+  var complete = false;
+  var failed = false;
+  var waitTimer = null;
+  var step = "Khởi động";
+  function show(message, isError) {
+    panel.hidden = false;
+    text.textContent = message;
+    retry.hidden = !isError;
+    panel.classList.toggle("boot-error", !!isError);
+  }
+  function progress(label) {
+    if (complete) return;
+    step = label;
+    show(label + "…", false);
+  }
+  function ready() {
+    document.body.classList.remove("jw-loading");
+    complete = true;
+    failed = false;
+    clearTimeout(waitTimer);
+    panel.hidden = true;
+    retry.hidden = true;
+  }
+  function error(message, code) {
+    document.body.classList.remove("jw-loading");
+    complete = false;
+    failed = true;
+    clearTimeout(waitTimer);
+    show(message + (code ? " [" + code + "]" : ""), true);
+  }
+  function wait(label, ms) {
+    if (complete || failed) return;
+    progress(label);
+    clearTimeout(waitTimer);
+    waitTimer = setTimeout(function () {
+      error("Kết nối đang phản hồi quá lâu. Bấm Thử lại để tải mới trang.", "DATA_TIMEOUT");
+    }, ms || 20000);
+  }
+  window.__bioBoot = {progress: progress, ready: ready, error: error, wait: wait};
+  retry.addEventListener("click", function () {
+    // Tải lại chính trang, không xóa cookie, phiên đăng nhập hay dữ liệu Firestore.
+    var url = new URL(location.href);
+    url.searchParams.set("reload", Date.now().toString(36));
+    location.replace(url.href);
+  });
+  window.addEventListener("error", function (event) {
+    if (complete || failed || !event.message) return;
+    console.error("J-HUSH boot:", step, event.message);
+    error("Lỗi khởi tạo ở bước " + step + ". Hãy kiểm tra đã tải đủ tệp bản vá.", "JS_INIT");
+  });
+  function load(src, label, limit) {
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement("script");
+      var ended = false;
+      var timer = setTimeout(function () {
+        finish(false, "Tải quá lâu: " + label);
+      }, limit || 12000);
+      function finish(ok, message) {
+        if (ended) return;
+        ended = true;
+        clearTimeout(timer);
+        script.onload = script.onerror = null;
+        if (ok) resolve();
+        else { script.remove(); reject(new Error(message || ("Không tải được " + label))); }
+      }
+      script.src = src;
+      script.async = false;
+      script.onload = function () { finish(true); };
+      script.onerror = function () { finish(false); };
+      document.head.appendChild(script);
+    });
+  }
+  async function start() {
+    try {
+      var cdn = "https://www.gstatic.com/firebasejs/10.13.1/";
+      progress("Đang tải Firebase");
+      await load(cdn + "firebase-app-compat.js", "Firebase App");
+      // Cùng tải hai thư viện sau khi App đã sẵn sàng.
+      await Promise.all([
+        load(cdn + "firebase-firestore-compat.js", "Firestore"),
+        load(cdn + "firebase-auth-compat.js", "Firebase Auth")
+      ]);
+      if (failed) return;
+      if (!window.firebase || typeof firebase.firestore !== "function" || typeof firebase.auth !== "function") {
+        throw new Error("Thư viện Firebase chưa đầy đủ");
+      }
+      progress("Đang đọc cấu hình Firebase");
+      await load("firebase-config.js?v=boot-recovery-31", "firebase-config.js");
+      if (failed) return;
+      if (typeof DOC_REF === "undefined" || typeof auth === "undefined") {
+        throw new Error("firebase-config.js thiếu DOC_REF hoặc auth");
+      }
+      progress("Đang tải giao diện");
+      await load("common.js?v=link-pair-54", "common.js");
+      if (failed) return;
+      if (window.JHUSH_COMMON_BUILD !== "link-pair-54") {
+        throw new Error("common.js chưa đúng bản 5.4");
+      }
+      wait(admin ? "Đang xác thực phiên đăng nhập" : "Đang đọc dữ liệu trang chính", 25000);
+      await load(admin ? "edit.js?v=link-pair-54" : "view.js?v=link-pair-54", admin ? "edit.js" : "view.js");
+      if (window.JHUSH_PAGE_BUILD !== "link-pair-54") throw new Error("Tệp trang chưa đúng bản 5.4");
+      // ready() do chính trang gọi khi Auth / Firestore có kết quả, không giả định load JS là load dữ liệu.
+    } catch (err) {
+      console.error("J-HUSH boot:", err);
+      if (!complete && !failed) error(String(err.message || "Không khởi động được trang"), "BOOT_LOAD");
+    }
+  }
+  start();
+})();
+</script>
+</body>
+</html>
